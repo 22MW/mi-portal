@@ -2,7 +2,7 @@
 
 ## 2.0.0 — 2026-12-28
 
-Aspecto nuevo de la cuenta del cliente, hecho con el 22MW Design Kit 2.6.0-rc.1. Los ajustes guardados con la 1.2.5 se conservan.
+Aspecto nuevo de la cuenta del cliente, hecho con el 22MW Design Kit 2.6.0-rc.2. Los ajustes guardados con la 1.2.5 se conservan.
 
 **Nuevo**
 - La cuenta lleva la caja del kit: menú a un lado con iconos y, al otro, migas, título y contenido. Por debajo de 1100 px el menú es un desplegable («Tu cuenta»).

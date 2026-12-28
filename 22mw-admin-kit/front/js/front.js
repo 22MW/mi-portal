@@ -1,5 +1,5 @@
 /*
- * 22MW Design Kit 2.6.0-rc.1 — comportamiento de la parte front.
+ * 22MW Design Kit 2.6.0-rc.2 — comportamiento de la parte front.
  * Guía: ../../README.md (punto 5 c). Va después de js/admin-kit.js (usa vfKit.modal). Sin dependencias.
  *
  *   data-vf-acct                 en nav.vf-acct__nav: su desplegable (details.vf-acct__box) queda abierto desde
