@@ -1,6 +1,6 @@
 <?php
 /**
- * 22MW Admin Kit 2.6.0-rc.2 — ayudantes para montar pantallas de administración.
+ * 22MW Admin Kit 2.6.0-rc.3 — ayudantes para montar pantallas de administración.
  *
  * Guía completa: README.md (en esta carpeta). Ejemplo de uso: example/example-page.php.
  * 2.6.0: la parte front (la cuenta del cliente y las piezas públicas) es un extra, en front/: VF_Admin_Kit::front().
@@ -23,7 +23,7 @@ defined( 'ABSPATH' ) || exit;
 
 /*
  * ------------------------------------------------------------------
- * Varias copias del kit: gana la de versión más alta (2.6.0-rc.2)
+ * Varias copias del kit: gana la de versión más alta (2.6.0-rc.3)
  * ------------------------------------------------------------------
  * Cargar este archivo solo apunta la copia y su versión. La clase se declara la primera vez que
  * alguien la usa (autoload), con la copia de versión más alta de las apuntadas hasta ese momento.
@@ -31,7 +31,7 @@ defined( 'ABSPATH' ) || exit;
  * clase después (admin_init, admin_menu…). Los nombres de abajo no cambian nunca entre versiones.
  */
 // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Nombre del kit compartido entre plugins (22MW): no cambia nunca entre versiones.
-$GLOBALS['vf_admin_kit_copies'][ __FILE__ ] = '2.6.0-rc.2'; // La misma que VF_Admin_Kit::VERSION.
+$GLOBALS['vf_admin_kit_copies'][ __FILE__ ] = '2.6.0-rc.3'; // La misma que VF_Admin_Kit::VERSION.
 
 if ( ! function_exists( 'vf_admin_kit_autoload' ) ) {
 	/**
@@ -65,7 +65,7 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 	 */
 	final class VF_Admin_Kit { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedClassFound -- Nombre del kit compartido entre plugins (22MW): no cambia nunca entre versiones.
 
-		const VERSION = '2.6.0-rc.2';
+		const VERSION = '2.6.0-rc.3';
 		const HANDLE  = 'vf-admin-kit';
 
 		/**
@@ -1462,10 +1462,11 @@ if ( ! class_exists( 'VF_Admin_Kit', false ) && isset( $GLOBALS['vf_admin_kit_lo
 		 * VF_Front_Kit::enqueue()). Antes hay que cargar el kit en esa
 		 * pantalla con enqueue().
 		 *
-		 * @param array $args side (caja estrecha de la columna lateral: todo apilado y los botones a todo el ancho), id, attrs.
+		 * @param array $args side (caja estrecha de la columna lateral: todo apilado y los botones a todo el ancho), id, attrs,
+		 *                    class (2.6.0-rc.3: clases propias del plugin, detrás de las del kit).
 		 */
 		public static function embed_start( array $args = array() ): void {
-			echo '<div class="vf-kit vf-embed' . ( ! empty( $args['side'] ) ? ' vf-embed--side' : '' ) . '"' . self::attr( 'id', $args['id'] ?? '' ) . self::attrs( (array) ( $args['attrs'] ?? array() ) ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attr() y attrs() escapan.
+			echo '<div class="' . esc_attr( trim( 'vf-kit vf-embed' . ( ! empty( $args['side'] ) ? ' vf-embed--side' : '' ) . ' ' . (string) ( $args['class'] ?? '' ) ) ) . '"' . self::attr( 'id', $args['id'] ?? '' ) . self::attrs( (array) ( $args['attrs'] ?? array() ) ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- attr() y attrs() escapan.
 		}
 
 		/**

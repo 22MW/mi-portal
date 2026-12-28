@@ -1,6 +1,6 @@
 <?php
 /**
- * 22MW Design Kit 2.6.0-rc.2 — parte front: ayudantes para la cuenta del cliente y las piezas públicas.
+ * 22MW Design Kit 2.6.0-rc.3 — parte front: ayudantes para la cuenta del cliente y las piezas públicas.
  *
  * Guía: ../README.md (punto 5 c). Catálogo: ../catalogo-front.html.
  *

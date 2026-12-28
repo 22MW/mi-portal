@@ -1,5 +1,5 @@
 /*
- * 22MW Admin Kit 2.6.0-rc.2 — comportamiento. Sin jQuery ni otras dependencias.
+ * 22MW Admin Kit 2.6.0-rc.3 — comportamiento. Sin jQuery ni otras dependencias.
  * Guía: ../README.md
  *
  * Deja un objeto global `vfKit` con:

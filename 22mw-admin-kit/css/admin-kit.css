@@ -1,5 +1,5 @@
 /*
- * 22MW Admin Kit 2.6.0-rc.2 — pantallas de administración para WordPress y WooCommerce.
+ * 22MW Admin Kit 2.6.0-rc.3 — pantallas de administración para WordPress y WooCommerce.
  * Guía: ../README.md · Catálogo: ../catalogo.html
  * 2.3.0: núcleo y WordPress. La capa aplicación (web y aplicaciones fuera de WordPress) va aparte, en app.css.
  *        2.6.0: y la parte front (la cuenta del cliente y las piezas públicas), en ../front/css/front.css.
@@ -78,6 +78,7 @@ body.vf-kit-page {
   --vf-day-primary-soft: #d7e5ee;
   --vf-day-accent: #7f8bec;
   --vf-day-accent-soft: #d0d5fb;
+  --vf-day-on-accent: #1a1a1a;             /* 2.6.0-rc.3: el texto sobre el violeta de día (antes, dentro de un bloque de color, de noche se quedaba el de noche) */
   --vf-day-danger: #b33654;
   --vf-day-danger-soft: #f6d9e0;
   --vf-day-warning: #f98c59;
@@ -124,6 +125,7 @@ body.vf-kit-page {
   --vf-control-height: 41px;
   --vf-logo-round: 36px;                   /* 2.1.0 (C10): alto y ancho del logo redondo de 22MW en la cabecera: el del botón de día y noche */
   --vf-field-max: 468px;
+  --vf-cell-field-min: calc(18ch + var(--vf-space-md) * 2);  /* 2.6.0-rc.3: ancho mínimo de un campo de texto en una celda: unas 18 letras y su relleno */
   --vf-field-bg: var(--vf-bg);             /* cambia solo según el bloque: siempre el contrario al fondo */
   --vf-under-bg: var(--vf-surface);        /* el fondo del bloque en el que se está */
   --vf-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%231a1a1a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -559,7 +561,9 @@ body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-app [id] { 
    dos mitades (tal cual y con el prefijo fijo). Sin peso propio (:where): el color de cada pieza sigue mandando.
    En la lista: el aviso (normal, verde, naranja y con etiqueta), la opción grande elegida, la entrada abierta del
    menú lateral y la de su segundo nivel, el primer paso, las tres zonas y, de la parte front, la marca y la pestaña
-   abierta del menú de la cuenta y el paso de ahora. Fuera, oscuros como hasta la 2.5.0: la cabecera de las tablas,
+   abierta del menú de la cuenta y el paso de ahora. 2.6.0-rc.3: y los avisos de WordPress y de otros plugins de una
+   pantalla del kit (.vf-app > .notice): muchos traen sus propios colores, pensados para un fondo claro, y sobre el
+   panel oscuro no se leían; ahora son una tarjeta clara, como de día. Fuera, oscuros como hasta la 2.5.0: la cabecera de las tablas,
    las insignias (también la que hace de botón), los campos, el interruptor, las casillas, la frase destacada, los
    mensajes, el progreso y el lila que sale solo al pasar el ratón. El aviso rojo va aparte, debajo.
    Con el gemelo, fuera del admin, el `color` de aquí gana al `color: revert` del escudo: el texto suelto de un
@@ -567,18 +571,20 @@ body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-app [id] { 
 html[data-vf-theme="dark"] :where(
   .vf-option:has(input:checked), .vf-note, .vf-app__nav-item.is-active, .vf-app__nav-subitem.is-active,
   .vf-steps__item--first, .vf-zone--yes, .vf-zone--idea, .vf-zone--no,
-  .vf-acct__brand, .vf-acct__link[aria-current], .vf-stepper__step.is-now
+  .vf-acct__brand, .vf-acct__link[aria-current], .vf-stepper__step.is-now,
+  .vf-app > .notice, .vf-app > .updated, .vf-app > .error
 ):not(:where(.vf-note--danger, .vf-note--quote)),
 html[data-vf-theme="dark"] body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) :where(
   .vf-option:has(input:checked), .vf-note, .vf-app__nav-item.is-active, .vf-app__nav-subitem.is-active,
   .vf-steps__item--first, .vf-zone--yes, .vf-zone--idea, .vf-zone--no,
-  .vf-acct__brand, .vf-acct__link[aria-current], .vf-stepper__step.is-now
+  .vf-acct__brand, .vf-acct__link[aria-current], .vf-stepper__step.is-now,
+  .vf-app > .notice, .vf-app > .updated, .vf-app > .error
 ):not(:where(.vf-note--danger, .vf-note--quote)) {
   color-scheme: light;
   --vf-bg: var(--vf-day-bg); --vf-surface: var(--vf-day-surface);
   --vf-text: var(--vf-day-text); --vf-text-muted: var(--vf-day-text-muted);
   --vf-primary: var(--vf-day-primary); --vf-primary-soft: var(--vf-day-primary-soft);
-  --vf-accent: var(--vf-day-accent); --vf-accent-soft: var(--vf-day-accent-soft);
+  --vf-accent: var(--vf-day-accent); --vf-accent-soft: var(--vf-day-accent-soft); --vf-on-accent: var(--vf-day-on-accent);
   --vf-danger: var(--vf-day-danger); --vf-danger-soft: var(--vf-day-danger-soft);
   --vf-warning: var(--vf-day-warning); --vf-warning-soft: var(--vf-day-warning-soft);
   --vf-success: var(--vf-day-success); --vf-success-soft: var(--vf-day-success-soft);
@@ -586,6 +592,13 @@ html[data-vf-theme="dark"] body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:no
   --vf-field-bg: var(--vf-surface);        /* el campo, el botón y la tarjeta de dentro: blancos, el contrario del bloque */
   color: var(--vf-text);
 }
+/* 2.6.0-rc.3 · Lo que WordPress deja fuera de la pantalla del kit con su propio fondo claro (el aviso de actualizar
+   WordPress, .update-nag, y los avisos que no mueve tras hr.wp-header-end) heredaba el texto claro de la página de
+   noche. Ahí, el texto de día. Solo en las pantallas del kit (body.vf-kit-page); el resto del admin no cambia. */
+html[data-vf-theme="dark"] body.vf-kit-page .update-nag,
+html[data-vf-theme="dark"] body.vf-kit-page :where(.notice, div.updated, div.error):not(:where(.vf-kit, .vf-kit *)),
+html[data-vf-theme="dark"] body.vf-kit-page:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .update-nag,
+html[data-vf-theme="dark"] body.vf-kit-page:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) :where(.notice, div.updated, div.error):not(:where(.vf-kit, .vf-kit *)) { color-scheme: light; color: var(--vf-day-text); }
 /* El aviso rojo: su rojo de día, con el texto en blanco (antes, de noche, rosa con el texto oscuro). */
 html[data-vf-theme="dark"] .vf-note--danger,
 html[data-vf-theme="dark"] body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-note--danger { --vf-danger: var(--vf-day-danger); --vf-surface: var(--vf-day-surface); }
@@ -1396,6 +1409,18 @@ body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-tab
 body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-table:has(th.vf-table__grow) td .vf-input { min-width: 4em; }
 .vf-kit .vf-table:has(th.vf-table__grow) td .vf-select,
 body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-table:has(th.vf-table__grow) td .vf-select { min-width: 9em; }
+/* 2.6.0-rc.3: un campo de texto en una celda no se aplasta: deja ver unas 18 letras (--vf-cell-field-min). Antes no
+   tenía mínimo (mide el 100 % de su celda) y la tabla lo encogía hasta dejarlo en nada sin pasar a fichas. Con el
+   mínimo, la tabla deja de caber antes y pasa a fichas (fitTable(), en admin-kit.js, la mide sin is-cards). Solo los
+   campos de texto (no los de número ni los de fecha) y solo con la tabla como tabla: desde 783 px y sin is-cards (sin
+   peso, con :where); en fichas cada campo ya tiene su fila. En una tabla con columna que crece vale para el campo de
+   esa columna; los de las demás siguen con su mínimo corto (la regla de arriba, que pesa más que la primera de aquí). */
+@media (min-width: 783px) {
+  .vf-kit .vf-table:where(:not(.is-cards)) td input.vf-input:where([type="text"], [type="search"], [type="email"], [type="url"], [type="tel"], [type="password"], :not([type])),
+  body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-table:where(:not(.is-cards)) td input.vf-input:where([type="text"], [type="search"], [type="email"], [type="url"], [type="tel"], [type="password"], :not([type])) { min-width: var(--vf-cell-field-min); }
+  .vf-kit .vf-table:has(th.vf-table__grow):where(:not(.is-cards)) td.vf-table__grow input.vf-input:where([type="text"], [type="search"], [type="email"], [type="url"], [type="tel"], [type="password"], :not([type])),
+  body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-table:has(th.vf-table__grow):where(:not(.is-cards)) td.vf-table__grow input.vf-input:where([type="text"], [type="search"], [type="email"], [type="url"], [type="tel"], [type="password"], :not([type])) { min-width: var(--vf-cell-field-min); }
+}
 /* Un botón o un campo dentro de una fila: del color contrario al de la tabla */
 .vf-kit .vf-table td,
 body:not(.wp-admin):not(#vf-k1):not(#vf-k2):where(:not(.vf-kit)) .vf-kit .vf-table td { --vf-field-bg: var(--vf-under-bg); }
