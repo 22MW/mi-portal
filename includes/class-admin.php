@@ -265,7 +265,8 @@ class Mi_Portal_Admin
             __('Pestañas', 'mi-portal'),
             __('Arrastra las filas por su asa para cambiar el orden (con el teclado: el foco en el asa y las flechas arriba y abajo). Ocultar una pestaña solo la quita del menú: quien conozca su dirección todavía puede abrirla. La pestaña que otro plugin solo añade en la cuenta sale aquí después de abrir la cuenta una vez.', 'mi-portal')
         );
-        // Sin columna 'grow': con ella las demás se quedan en su mínimo y el campo del nombre se aplasta.
+        // Sin columna 'grow': así el kit da al campo del nombre su ancho mínimo (unas 18 letras) y, si la tabla no
+        // cabe, la pasa a fichas.
         $columnas = [
             'asa'     => __('Orden', 'mi-portal'),
             'visible' => __('Visible', 'mi-portal'),
@@ -294,7 +295,7 @@ class Mi_Portal_Admin
                         'value'       => $f['etiqueta'] === $f['original'] ? '' : $f['etiqueta'],
                         'placeholder' => $original,
                         /* translators: %s: nombre de la pestaña */
-                        'attrs'       => ['size' => '24', 'aria-label' => sprintf(__('Nombre de «%s» en el menú', 'mi-portal'), $original)],
+                        'attrs'       => ['aria-label' => sprintf(__('Nombre de «%s» en el menú', 'mi-portal'), $original)],
                     ]);
                 },
                 'grupo'   => static function () use ($campo, $f, $grupos, $original) {

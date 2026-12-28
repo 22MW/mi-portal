@@ -12,8 +12,7 @@
 /* ---------- Estructura ---------- */
 /* La caja y el menú son piezas del kit: su ancho, su relleno y su reparto los pone él (la caja ocupa el ancho que le
    deja el tema). Aquí solo lo que no es del kit. */
-/* Lo que otro plugin escriba junto al menú (ganchos de WooCommerce) no rompe las dos columnas: ocupa su fila entera. */
-body.woocommerce-account .mp-cuenta > :not(.vf-acct__nav):not(.vf-acct__main){ grid-column: 1 / -1; }
+/* Lo que otro plugin escriba junto al menú (ganchos de WooCommerce) ocupa su fila entera: lo hace el kit. */
 /* WooCommerce reparte el menú y el contenido con float y anchos en %: en la caja del kit el contenido llena su columna. */
 body.woocommerce-account .mp-cuenta .woocommerce-MyAccount-content{ float: none; width: auto; }
 

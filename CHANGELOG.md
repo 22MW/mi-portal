@@ -2,10 +2,10 @@
 
 ## 2.0.0 — 2026-12-28
 
-Aspecto nuevo de la cuenta del cliente, hecho con el 22MW Design Kit 2.6.0-rc.2. Los ajustes guardados con la 1.2.5 se conservan.
+Aspecto nuevo de la cuenta del cliente, hecho con el 22MW Design Kit 2.6.0-rc.3. Los ajustes guardados con la 1.2.5 se conservan.
 
 **Nuevo**
-- La cuenta lleva la caja del kit: menú a un lado con iconos y, al otro, migas, título y contenido. Por debajo de 1100 px el menú es un desplegable («Tu cuenta»).
+- La cuenta lleva la caja del kit: menú a un lado con iconos y, al otro, migas, título y contenido. Cuando la caja mide menos de 960 px por dentro (un móvil, o un tema con barra lateral), el menú es un desplegable («Tu cuenta»).
 - Color de marca: cambia el acento (no el azul marino de botones y títulos). Un color que no se distingue sobre blanco no se guarda, y la pantalla lo explica.
 - Modo de día y noche: claro, oscuro o un botón para que elija el cliente (su navegador lo recuerda). De fábrica, claro y sin botón.
 - Escritorio con tarjetas (de fábrica) o con resumen: avisos y bloques, con el número de pedidos y de descargas.
