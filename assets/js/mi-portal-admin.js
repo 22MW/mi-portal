@@ -1,6 +1,7 @@
 /*
  * Mi portal · pantalla de ajustes. Las piezas y el guardado son del 22MW Design Kit; aquí va solo lo propio:
- * ordenar las filas de las pestañas (arrastrando o con el teclado) y poner al día la pantalla después de guardar.
+ * ordenar las filas de las pestañas (arrastrando o con el teclado), esconder el aviso de contraste que ya no vale
+ * y poner al día la pantalla después de guardar.
  */
 jQuery(function ($) {
   var $cuerpo = $('#mp-pestanas').children('tbody');
@@ -37,11 +38,18 @@ jQuery(function ($) {
     cambiado();
   });
 
+  /* ---------- el aviso de contraste habla del color guardado: al tocar el color deja de valer y se esconde ---------- */
+  var nota = document.getElementById('mp-aviso-color');
+  ['input', 'change'].forEach(function (tipo) {
+    form.addEventListener(tipo, function (e) {
+      if (nota && e.target && (e.target.id === 'mp-color' || e.target.id === 'mp-color-propio')) { nota.hidden = true; }
+    });
+  });
+
   /* ---------- después de guardar ---------- */
   form.addEventListener('vf:ajax:done', function (e) {
     var datos = (e.detail && e.detail.data) || {};
     // El aviso de contraste del color de marca: lo calcula el servidor.
-    var nota = document.getElementById('mp-aviso-color');
     if (nota) {
       var aviso = typeof datos.aviso === 'string' ? datos.aviso : '';
       var texto = nota.querySelector('div') || nota;

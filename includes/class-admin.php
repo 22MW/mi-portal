@@ -183,7 +183,7 @@ class Mi_Portal_Admin
             'value'   => 'yes',
             'off'     => 'no',
             'checked' => '' !== $ajustes['color'],
-            'hint'    => __('Apagado, la cuenta usa el violeta del kit.', 'mi-portal'),
+            'hint'    => __('Sin color propio, la cuenta usa el violeta del kit.', 'mi-portal'),
         ]);
         VF_Admin_Kit::row_end();
         VF_Admin_Kit::row_start('mp-color', __('Color', 'mi-portal'), [
