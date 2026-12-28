@@ -15,6 +15,12 @@ class Mi_Portal_Menu
         'myaccount/dashboard.php'  => 'templates/dashboard.php',
     ];
 
+    /**
+     * Pestañas de WooCommerce cuyo contenido es HTML sin más: con el escritorio, las únicas que se cambian sin
+     * recargar. La pestaña de otro plugin se abre con recarga completa (ver endpoints_con_fetch()).
+     */
+    const CON_FETCH = ['orders', 'downloads', 'edit-address', 'edit-account', 'payment-methods'];
+
     /** Icono (Lucide) de cada pestaña conocida. El resto lleva el neutro. */
     const ICONOS = [
         'dashboard'       => 'house',
@@ -32,6 +38,9 @@ class Mi_Portal_Menu
 
     /** true cuando esta página ha cargado el kit y la piel: solo entonces se sustituyen las plantillas. */
     private static $activo = false;
+
+    /** Las clases del body de esta página, tal como las deja WordPress (las lee pagina()). */
+    private static $clases = [];
 
     /** true cuando esta petición ya ha apuntado las pestañas vistas (el menú se pide varias veces por página). */
     private static $recordado = false;
@@ -117,6 +126,10 @@ class Mi_Portal_Menu
         VF_Front_Kit::enqueue($kit);
         self::$activo = true;
 
+        // Lo que el script compara al cambiar de pestaña sin recargar: las hojas de esta página y las clases del body.
+        add_filter('body_class', [__CLASS__, 'clases_del_body'], PHP_INT_MAX);
+        add_action('wp_footer', [__CLASS__, 'pagina'], PHP_INT_MAX);
+
         wp_enqueue_style('mi-portal', MI_PORTAL_URL . 'assets/css/mi-portal.css', [VF_Front_Kit::HANDLE], MI_PORTAL_VERSION);
         $marca = Mi_Portal_Ajustes::css_marca();
         if ('' !== $marca) {
@@ -125,9 +138,82 @@ class Mi_Portal_Menu
         wp_enqueue_script('mi-portal', MI_PORTAL_URL . 'assets/js/mi-portal.js', [VF_Front_Kit::HANDLE], MI_PORTAL_VERSION, true);
         wp_localize_script('mi-portal', 'miPortal', [
             'base'     => wp_parse_url(wc_get_page_permalink('myaccount'), PHP_URL_PATH),
+            'conFetch' => self::endpoints_con_fetch(),
             'sinFetch' => self::endpoints_sin_fetch(),
             'cargando' => __('Cargando…', 'mi-portal'),
         ]);
+    }
+
+    /** Guarda las clases del body tal como salen, sin cambiarlas. */
+    public static function clases_del_body($clases)
+    {
+        self::$clases = is_array($clases) ? array_values(array_filter(array_map('strval', $clases), 'strlen')) : [];
+
+        return $clases;
+    }
+
+    /**
+     * Al final de la página, lo que el servidor ha puesto en ella: una huella de sus hojas de estilo (cuáles, en qué
+     * orden y con qué estilos añadidos), otra de sus scripts (cuáles, y si llevan datos o código añadido) y las clases
+     * del body. Sin la versión de los archivos, que hay plugins que la cambian en cada visita, y sin el contenido de
+     * los datos de los scripts, que cambia con cada página. El script de la cuenta compara las de la página abierta con
+     * las de la pestaña que llega: si no coinciden la abre con recarga completa, y las clases del body las pone al día.
+     */
+    public static function pagina()
+    {
+        $hojas = [];
+        $estilos = wp_styles();
+        foreach ((array) $estilos->done as $handle) {
+            if (! isset($estilos->registered[$handle])) {
+                continue;
+            }
+            $hoja = $estilos->registered[$handle];
+            $despues = isset($hoja->extra['after']) ? implode("\n", array_filter((array) $hoja->extra['after'], 'is_string')) : '';
+            $hojas[] = [(string) $handle, is_string($hoja->src) ? $hoja->src : '', is_string($hoja->args) ? $hoja->args : '', md5($despues)];
+        }
+        $codigo = [];
+        $scripts = wp_scripts();
+        foreach ((array) $scripts->done as $handle) {
+            if (! isset($scripts->registered[$handle])) {
+                continue;
+            }
+            $script = $scripts->registered[$handle];
+            $codigo[] = [(string) $handle, is_string($script->src) ? $script->src : '', ! empty($script->extra['data']), ! empty($script->extra['before']), ! empty($script->extra['after'])];
+        }
+        $datos = [
+            'estilos' => md5((string) wp_json_encode($hojas)),
+            'scripts' => md5((string) wp_json_encode($codigo)),
+            'clases'  => self::$clases,
+        ];
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON con las etiquetas escapadas (JSON_HEX_TAG).
+        echo '<script type="application/json" id="mi-portal-pagina">' . wp_json_encode($datos, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) . '</script>' . "\n";
+    }
+
+    /**
+     * Slugs de las pestañas que se pueden cambiar sin recargar: las de WooCommerce de CON_FETCH, con el slug vigente
+     * (ajustes e idioma). La pestaña de otro plugin no está: puede necesitar sus propios archivos o que un script la
+     * prepare al cargar, y eso solo es seguro con la página entera. El plugin que sepa que la suya se ve igual de las
+     * dos formas (tests/pestanas.mjs lo comprueba) la añade:
+     * add_filter('mi_portal_endpoints_con_fetch', fn($slugs) => array_merge($slugs, ['mi-endpoint']));
+     * Sin enlaces permanentes «bonitos» devuelve null: no se cambia ninguna pestaña sin recargar.
+     *
+     * @return string[]|null
+     */
+    private static function endpoints_con_fetch()
+    {
+        if ('' === (string) get_option('permalink_structure', '')) {
+            return null;
+        }
+        $vars = WC()->query->get_query_vars();
+        $slugs = [];
+        foreach (self::CON_FETCH as $endpoint) {
+            if (! empty($vars[$endpoint])) {
+                $slugs[] = $vars[$endpoint];
+            }
+        }
+        $slugs = apply_filters('mi_portal_endpoints_con_fetch', $slugs);
+
+        return array_values(array_filter(array_map('strval', (array) $slugs), 'strlen'));
     }
 
     /**
@@ -135,7 +221,8 @@ class Mi_Portal_Menu
      * que se encolan en el pie de página y con el cambio por fetch no llegarían). Hoy: «ver pedido».
      * Se lee el slug vigente de WooCommerce, que respeta los ajustes y el idioma activo (WPML).
      * Para añadir otros endpoints: add_filter('mi_portal_endpoints_sin_fetch', fn($slugs) => array_merge($slugs, ['mi-endpoint']));
-     * Además, el script recarga solo cuando la pestaña nueva trae una hoja o un script que aún no está en la página.
+     * Manda sobre endpoints_con_fetch(). Además, el script recarga cuando a la página abierta le falta algo de la
+     * pestaña nueva o sus hojas y scripts no son los mismos (ver pagina() y assets/js/mi-portal.js).
      */
     private static function endpoints_sin_fetch()
     {
