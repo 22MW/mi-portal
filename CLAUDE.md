@@ -28,8 +28,28 @@ WordPress solo reemplaza un plugin cuando la carpeta del zip se llama igual que 
 - «Borrar» el plugin desde WordPress: ejecuta `uninstall.php`, que borra `mi_portal_ajustes` y `mi_portal_solo_admin`. Para quitar copias sobrantes, por FTP.
 - Tocar `bvr-event-entries` u otros plugins: los fallos se corrigen aquí.
 
+## 22MW Design Kit (desde la 2.0.0)
+- El aspecto es del kit: la copia está en `22mw-admin-kit/` (backend y front) y su versión, en `22mw-admin-kit/KIT-VERSION`. **La copia no se edita.** Se trae con `"/Users/22mw/Local Sites/22mw-design-kit/herramientas/llevar.sh" "<plugin>/22mw-admin-kit" <versión>` (solo versiones con etiqueta) y va en un commit aparte. Si al kit le falta algo, se hace en su repositorio.
+- El kit se prepara (`mi_portal_kit()`) y se carga solo en dos sitios: la pantalla Ajustes ▸ Mi portal y la cuenta del cliente con sesión iniciada. En ningún sitio más. Nunca `.vf-kit` en el `body`.
+- La caja de la cuenta lleva `.vf-vars` (variables, sin escudo): el contenido de WooCommerce y de otros plugins conserva su HTML. `assets/css/mi-portal.css` es solo la piel de ese HTML, con variables `--vf-*` y selectores `body.woocommerce-account .mp-cuenta …`. Las piezas del kit (caja, menú, cabecera) no se retocan desde el plugin: solo variables.
+- Iconos del menú: `assets/icons/` (Lucide, trazo de 1 px), además de los del kit.
+- Con varias copias del kit en una web gana la más nueva: al instalar Mi portal, las pantallas de VFWoo y del Bridge usan esta copia. Mirarlo en staging antes de producción.
+- `release.yml` mete `22mw-admin-kit/` en el zip y comprueba que está.
+
+## Ajustes (opción `mi_portal_ajustes`)
+| Clave | Valores | De fábrica |
+|---|---|---|
+| `color` | vacío o `#rrggbb` | vacío (el violeta del kit) |
+| `modo` | `claro`, `oscuro`, `icono` | `claro` |
+| `escritorio` | `tarjetas`, `resumen` | `tarjetas` |
+| `grupos`, `items` | como en la 1.2.5 | como en la 1.2.5 |
+
+Lo que falta en la opción guardada se lee con su valor de fábrica (no hay migración). Se guarda solo por `wp_ajax_mi_portal_guardar` (nonce, `manage_options` y `Mi_Portal_Ajustes::limpiar()`, en ese orden). `mi_portal_solo_admin` sigue aparte, sin pantalla.
+
+Filtros: `mi_portal_icono`, `mi_portal_etiqueta_titulo`, `mi_portal_entradilla`, `mi_portal_avisos`, `mi_portal_resumen`, `mi_portal_modo` (`sitio`: la web lleva su propio botón), `mi_portal_endpoints_sin_fetch`; acción `mi_portal_escritorio_vacio`. Cambios de cada versión: `CHANGELOG.md`.
+
 ## Traducción
-Textos con `__()` y dominio `mi-portal`; plantilla en `languages/mi-portal.pot` (originales en español); regenerar con `xgettext` al añadir textos. Los nombres escritos en el panel (pestañas, grupos) se registran en WPML, contexto «Mi portal (ajustes)».
+Textos con `__()` y dominio `mi-portal`; plantilla en `languages/mi-portal.pot` (originales en español); regenerar con `xgettext` al añadir textos (con `LC_ALL=en_US.UTF-8`, `--from-code=UTF-8` y sin `--omit-header`: si no, pierde los acentos; después se le pone la cabecera de siempre). Los nombres escritos en el panel (pestañas, grupos) se registran en WPML, contexto «Mi portal (ajustes)».
 
 ## Verificación
-No hay entorno de pruebas aquí: la comprobación real (QR de «ver pedido», idiomas, menú móvil) la hace el usuario en staging. Decir siempre qué se probó y qué no.
+No hay un WordPress de pruebas aquí: la comprobación real (QR de «ver pedido», idiomas, menú móvil, otros plugins con el kit, el tema de cada web) se hace en staging. La 2.0.0 se probó en local con WordPress y WooCommerce simulados y un navegador sin ventana; eso no sustituye a staging. Decir siempre qué se probó y qué no.
