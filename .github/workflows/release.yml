@@ -21,6 +21,7 @@ jobs:
           rsync -a \
             --include='mi-portal.php' \
             --include='uninstall.php' \
+            --include='22mw-admin-kit/***' \
             --include='includes/***' \
             --include='templates/***' \
             --include='assets/***' \
@@ -33,6 +34,16 @@ jobs:
       - name: Verify release zip
         run: |
           test -f dist/mi-portal/mi-portal.php
+          # El kit (backend y front) y los iconos van dentro del zip: sin ellos el plugin no pinta nada.
+          test -f dist/mi-portal/22mw-admin-kit/admin-kit.php
+          test -f dist/mi-portal/22mw-admin-kit/KIT-VERSION
+          test -f dist/mi-portal/22mw-admin-kit/css/admin-kit.css
+          test -f dist/mi-portal/22mw-admin-kit/js/admin-kit.js
+          test -f dist/mi-portal/22mw-admin-kit/front/front-kit.php
+          test -f dist/mi-portal/22mw-admin-kit/front/css/front.css
+          test -f dist/mi-portal/22mw-admin-kit/front/js/front.js
+          test -f dist/mi-portal/assets/icons/package.svg
+          test -f dist/mi-portal/assets/icons/LICENSE-lucide.txt
           test ! -d dist/mi-portal/.git
           test ! -d dist/mi-portal/.github
 
