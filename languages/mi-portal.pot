@@ -53,7 +53,7 @@ msgstr ""
 msgid "Algo ha fallado. Vuelve a intentarlo."
 msgstr ""
 
-#: mi-portal.php:58 includes/class-menu.php:228
+#: mi-portal.php:58 includes/class-menu.php:323
 msgid "Modo día o noche"
 msgstr ""
 
@@ -73,7 +73,7 @@ msgstr ""
 msgid "Aplicar"
 msgstr ""
 
-#: mi-portal.php:63 includes/class-menu.php:121
+#: mi-portal.php:63 includes/class-menu.php:143
 msgid "Cargando…"
 msgstr ""
 
@@ -172,7 +172,7 @@ msgid "Usar un color propio"
 msgstr ""
 
 #: includes/class-admin.php:186
-msgid "Apagado, la cuenta usa el violeta del kit."
+msgid "Sin color propio, la cuenta usa el violeta del kit."
 msgstr ""
 
 #: includes/class-admin.php:189
@@ -228,7 +228,7 @@ msgid ""
 "lo recuerda."
 msgstr ""
 
-#: includes/class-admin.php:223 includes/class-menu.php:248
+#: includes/class-admin.php:223 includes/class-menu.php:343
 msgid "Escritorio"
 msgstr ""
 
@@ -255,92 +255,94 @@ msgid ""
 "sus avisos y bloques."
 msgstr ""
 
-#: includes/class-admin.php:248
+#: includes/class-admin.php:249
 msgid "Grupos del menú"
 msgstr ""
 
-#: includes/class-admin.php:249
+#: includes/class-admin.php:250
 msgid ""
 "Cada grupo lleva un título sobre sus pestañas. Un grupo sin título se "
 "muestra sin encabezado y uno sin pestañas no se muestra."
 msgstr ""
 
-#: includes/class-admin.php:264
+#: includes/class-admin.php:265
 msgid "Pestañas"
 msgstr ""
 
-#: includes/class-admin.php:265
+#: includes/class-admin.php:266
 msgid ""
 "Arrastra las filas por su asa para cambiar el orden (con el teclado: el foco "
 "en el asa y las flechas arriba y abajo). Ocultar una pestaña solo la quita "
-"del menú: quien conozca su dirección todavía puede abrirla."
-msgstr ""
-
-#: includes/class-admin.php:268
-msgid "Orden"
-msgstr ""
-
-#: includes/class-admin.php:269
-msgid "Visible"
+"del menú: quien conozca su dirección todavía puede abrirla. La pestaña que "
+"otro plugin solo añade en la cuenta sale aquí después de abrir la cuenta una "
+"vez."
 msgstr ""
 
 #: includes/class-admin.php:270
-msgid "Pestaña"
+msgid "Orden"
 msgstr ""
 
 #: includes/class-admin.php:271
-msgid "Nombre en el menú"
+msgid "Visible"
 msgstr ""
 
 #: includes/class-admin.php:272
+msgid "Pestaña"
+msgstr ""
+
+#: includes/class-admin.php:273
+msgid "Nombre en el menú"
+msgstr ""
+
+#: includes/class-admin.php:274
 msgid "Grupo"
 msgstr ""
 
 #. translators: %s: nombre de la pestaña
-#: includes/class-admin.php:281
+#: includes/class-admin.php:283
 #, php-format
 msgid "Mover «%s»: arrastra, o flechas arriba y abajo"
 msgstr ""
 
 #. translators: %s: nombre de la pestaña
-#: includes/class-admin.php:286
+#: includes/class-admin.php:288
 #, php-format
 msgid "Mostrar «%s» en el menú"
 msgstr ""
 
 #. translators: %s: nombre de la pestaña
-#: includes/class-admin.php:295
+#: includes/class-admin.php:297
 #, php-format
 msgid "Nombre de «%s» en el menú"
 msgstr ""
 
 #. translators: %s: nombre de la pestaña
-#: includes/class-admin.php:304
+#: includes/class-admin.php:306
 #, php-format
 msgid "Grupo de «%s»"
 msgstr ""
 
-#: includes/class-ajustes.php:59
+#: includes/class-ajustes.php:63
 msgid "Mi cuenta"
 msgstr ""
 
-#: includes/class-ajustes.php:59
+#: includes/class-ajustes.php:63
 msgid "Sesión"
 msgstr ""
 
-#: includes/class-ajustes.php:106
+#: includes/class-ajustes.php:110
 msgid "El color de marca no es un color válido. Escríbelo así: #7f8bec."
 msgstr ""
 
 #. translators: %s: código del color, p. ej. #ffe14d
-#: includes/class-ajustes.php:110
+#: includes/class-ajustes.php:114
 #, php-format
 msgid ""
 "El color %s es demasiado claro: sobre blanco no se distinguiría (ni el foco "
 "ni los interruptores). Elige uno más oscuro."
 msgstr ""
 
-#: includes/class-ajustes.php:264
+#: includes/class-ajustes.php:311
 msgid ""
 "Con este color, el texto que va encima no llega al contraste recomendado "
 "(4,5). Se usa el que mejor se lee, pero conviene un color algo más oscuro o "
@@ -363,18 +365,18 @@ msgid_plural "%d descargas"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-menu.php:225
+#: includes/class-menu.php:320
 msgid "Páginas de la cuenta"
 msgstr ""
 
-#: includes/class-menu.php:226 includes/class-menu.php:250
+#: includes/class-menu.php:321 includes/class-menu.php:345
 msgid "Tu cuenta"
 msgstr ""
 
-#: includes/class-menu.php:258
+#: includes/class-menu.php:353
 msgid "Migas"
 msgstr ""
 
-#: includes/class-menu.php:265
+#: includes/class-menu.php:360
 msgid "Hola,"
 msgstr ""
