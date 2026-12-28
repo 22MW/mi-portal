@@ -238,7 +238,8 @@ class Mi_Portal_Admin
     private static function menu_de_la_cuenta(array $ajustes)
     {
         $nombre = Mi_Portal_Ajustes::OPCION;
-        $filas = Mi_Portal_Ajustes::combinar(Mi_Portal_Ajustes::originales());
+        // Con las vistas en la cuenta: hay plugins que solo añaden su pestaña fuera del admin.
+        $filas = Mi_Portal_Ajustes::combinar((array) Mi_Portal_Ajustes::conocidas());
         $grupos = [];
         foreach (Mi_Portal_Ajustes::GRUPOS as $i => $g) {
             $grupos[$g] = '' !== $ajustes['grupos'][$g] ? $ajustes['grupos'][$g] : self::nombre_grupo($i);
@@ -262,7 +263,7 @@ class Mi_Portal_Admin
 
         VF_Admin_Kit::card_start(
             __('Pestañas', 'mi-portal'),
-            __('Arrastra las filas por su asa para cambiar el orden (con el teclado: el foco en el asa y las flechas arriba y abajo). Ocultar una pestaña solo la quita del menú: quien conozca su dirección todavía puede abrirla.', 'mi-portal')
+            __('Arrastra las filas por su asa para cambiar el orden (con el teclado: el foco en el asa y las flechas arriba y abajo). Ocultar una pestaña solo la quita del menú: quien conozca su dirección todavía puede abrirla. La pestaña que otro plugin solo añade en la cuenta sale aquí después de abrir la cuenta una vez.', 'mi-portal')
         );
         // Sin columna 'grow': con ella las demás se quedan en su mínimo y el campo del nombre se aplasta.
         $columnas = [

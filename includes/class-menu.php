@@ -33,6 +33,9 @@ class Mi_Portal_Menu
     /** true cuando esta página ha cargado el kit y la piel: solo entonces se sustituyen las plantillas. */
     private static $activo = false;
 
+    /** true cuando esta petición ya ha apuntado las pestañas vistas (el menú se pide varias veces por página). */
+    private static $recordado = false;
+
     public static function init()
     {
         add_filter('woocommerce_account_menu_items', [__CLASS__, 'filtrar'], 999);
@@ -44,6 +47,11 @@ class Mi_Portal_Menu
     {
         if (Mi_Portal_Ajustes::$sin_filtro || ! is_array($items)) {
             return $items;
+        }
+        // En la cuenta se apuntan las pestañas que llegan: la pantalla de ajustes no las ve todas (ver recordar()).
+        if (! self::$recordado && ! is_admin() && is_user_logged_in()) {
+            self::$recordado = true;
+            Mi_Portal_Ajustes::recordar($items);
         }
         $nuevos = [];
         foreach (Mi_Portal_Ajustes::combinar($items) as $endpoint => $fila) {

@@ -9,6 +9,10 @@ defined('ABSPATH') || exit;
 class Mi_Portal_Ajustes
 {
     const OPCION = 'mi_portal_ajustes';
+    /** Pestañas vistas en la cuenta del cliente: endpoint => [n => nombre, t => última vez (hora Unix)]. */
+    const OPCION_VISTAS = 'mi_portal_pestanas_vistas';
+    const DIAS_VISTA = 90;  // una pestaña que no se ve en la cuenta en estos días deja de recordarse
+    const MAX_VISTAS = 60;  // tope de pestañas recordadas
     const GRUPOS = ['g1', 'g2', 'g3', 'g4'];
     const MODOS = ['claro', 'oscuro', 'icono'];
     const ESCRITORIOS = ['tarjetas', 'resumen'];
@@ -132,8 +136,51 @@ class Mi_Portal_Ajustes
                 'grupo'    => $grupo,
             ];
         }
+        $limpio['items'] = self::reponer($limpio['items'], $previo['items']);
 
         return $limpio;
+    }
+
+    /**
+     * Guardar nunca pierde el ajuste de una pestaña que no estaba en la pantalla (la que otro plugin solo añade en la
+     * cuenta, o la que aparece mientras la pantalla está abierta): vuelve a su sitio, detrás de la que tenía delante.
+     * Solo se suelta la que ya no existe: ni está en el menú ni se ha visto en la cuenta en los últimos días.
+     */
+    private static function reponer(array $nuevos, array $previos)
+    {
+        $faltan = array_diff_key($previos, $nuevos);
+        $conocidas = $faltan ? self::conocidas() : [];
+        if (null !== $conocidas) {
+            $faltan = array_intersect_key($faltan, $conocidas);
+        }
+        if (! $faltan) {
+            return $nuevos;
+        }
+        $orden = array_map('strval', array_keys($nuevos));
+        $antes = array_map('strval', array_keys($previos));
+        foreach ($faltan as $endpoint => $a) {
+            $sitio = 0;
+            for ($i = (int) array_search((string) $endpoint, $antes, true) - 1; $i >= 0; $i--) {
+                $j = array_search($antes[$i], $orden, true);
+                if (false !== $j) {
+                    $sitio = $j + 1;
+                    break;
+                }
+            }
+            array_splice($orden, $sitio, 0, [(string) $endpoint]);
+            $a = is_array($a) ? $a : [];
+            $nuevos[$endpoint] = [
+                'visible'  => isset($a['visible']) && ! $a['visible'] ? 0 : 1,
+                'etiqueta' => isset($a['etiqueta']) && is_scalar($a['etiqueta']) ? sanitize_text_field((string) $a['etiqueta']) : '',
+                'grupo'    => isset($a['grupo']) && in_array($a['grupo'], self::GRUPOS, true) ? $a['grupo'] : self::grupo_por_defecto($endpoint),
+            ];
+        }
+        $ordenados = [];
+        foreach ($orden as $endpoint) {
+            $ordenados[$endpoint] = $nuevos[$endpoint];
+        }
+
+        return $ordenados;
     }
 
     /** Un valor de una lista cerrada: si no llega, el guardado; si llega y no está en la lista, el de fábrica. */
@@ -298,6 +345,75 @@ class Mi_Portal_Ajustes
         self::$sin_filtro = false;
 
         return $items;
+    }
+
+    /* ---------- Pestañas vistas en la cuenta ---------- */
+
+    /**
+     * Las pestañas vistas en la cuenta que siguen vigentes: endpoint => nombre. Hay plugins que solo añaden su pestaña
+     * fuera del admin (Subscriptions, por ejemplo): así la pantalla de ajustes también las conoce.
+     */
+    public static function vistas()
+    {
+        $guardadas = get_option(self::OPCION_VISTAS, []);
+        $limite = time() - self::DIAS_VISTA * DAY_IN_SECONDS;
+        $vistas = [];
+        foreach (is_array($guardadas) ? $guardadas : [] as $endpoint => $v) {
+            if (is_array($v) && isset($v['t'], $v['n']) && (int) $v['t'] >= $limite) {
+                $vistas[$endpoint] = (string) $v['n'];
+            }
+        }
+
+        return $vistas;
+    }
+
+    /**
+     * Apunta las pestañas que acaba de enseñar la cuenta. Solo escribe cuando aparece una pestaña nueva o cuando la
+     * última vez apuntada tiene más de un día: como mucho una escritura al día, no una por visita. Al escribir, suelta
+     * las que no se ven desde hace DIAS_VISTA días (la de un plugin desactivado no se queda para siempre).
+     */
+    public static function recordar(array $items)
+    {
+        $guardadas = get_option(self::OPCION_VISTAS, []);
+        $guardadas = is_array($guardadas) ? $guardadas : [];
+        $ahora = time();
+        $cambia = false;
+        foreach ($items as $endpoint => $nombre) {
+            if (! isset($guardadas[$endpoint]['t']) || $ahora - (int) $guardadas[$endpoint]['t'] > DAY_IN_SECONDS) {
+                $cambia = true;
+                break;
+            }
+        }
+        if (! $cambia) {
+            return;
+        }
+        foreach ($items as $endpoint => $nombre) {
+            $guardadas[$endpoint] = ['n' => wp_strip_all_tags((string) $nombre), 't' => $ahora];
+        }
+        $limite = $ahora - self::DIAS_VISTA * DAY_IN_SECONDS;
+        $guardadas = array_filter($guardadas, function ($v) use ($limite) {
+            return is_array($v) && isset($v['t'], $v['n']) && (int) $v['t'] >= $limite;
+        });
+        if (count($guardadas) > self::MAX_VISTAS) {
+            uasort($guardadas, function ($a, $b) {
+                return (int) $b['t'] <=> (int) $a['t'];
+            });
+            $guardadas = array_slice($guardadas, 0, self::MAX_VISTAS, true);
+        }
+        update_option(self::OPCION_VISTAS, $guardadas, true); // se lee en cada visita a la cuenta: va con las opciones que WordPress ya trae cargadas
+    }
+
+    /**
+     * Todas las pestañas que se conocen: las del menú tal como llega aquí y, detrás, las vistas en la cuenta que aquí
+     * no llegan. null si WooCommerce no está cargado (no se puede saber).
+     */
+    public static function conocidas()
+    {
+        if (! function_exists('wc_get_account_menu_items')) {
+            return null;
+        }
+
+        return self::originales() + self::vistas();
     }
 
     /**
