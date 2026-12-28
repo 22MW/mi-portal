@@ -17,9 +17,10 @@ class Mi_Portal_Menu
 
     /**
      * Pestañas de WooCommerce cuyo contenido es HTML sin más: con el escritorio, las únicas que se cambian sin
-     * recargar. La pestaña de otro plugin se abre con recarga completa (ver endpoints_con_fetch()).
+     * recargar. Direcciones, Datos de la cuenta y Métodos de pago no están: en un WooCommerce real traen archivos
+     * propios y habría que pedirlas dos veces. La pestaña de otro plugin tampoco (ver endpoints_con_fetch()).
      */
-    const CON_FETCH = ['orders', 'downloads', 'edit-address', 'edit-account', 'payment-methods'];
+    const CON_FETCH = ['orders', 'downloads'];
 
     /** Icono (Lucide) de cada pestaña conocida. El resto lleva el neutro. */
     const ICONOS = [

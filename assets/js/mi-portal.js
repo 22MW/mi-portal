@@ -129,12 +129,16 @@
 
   // ¿A la página abierta le falta algo que la pestaña nueva trae fuera del contenido? Una hoja o un script con
   // dirección, un bloque <style> (wp_add_inline_style) o un script en línea con nombre (wp_localize_script).
+  // Lo que va dentro de un <noscript> no cuenta: con scripts el navegador no lo usa. En la página abierta es texto,
+  // pero en la que llega (un documento sin scripts) son elementos: WooCommerce pone así un <style> en todas las
+  // páginas, y contarlo hacía recargar siempre.
   function leFalta(doc, base) {
     var archivos = {}, estilos = {};
     [].forEach.call(document.querySelectorAll(ARCHIVOS), function (el) { archivos[direccion(el, location.href)] = true; });
     [].forEach.call(document.querySelectorAll('style'), function (el) { estilos[el.textContent.trim()] = true; });
     var contenido = doc.querySelector(CONTENIDO);
     return [].some.call(doc.querySelectorAll(ARCHIVOS + ', style, script[id]:not([src])'), function (el) {
+      if (el.closest('noscript')) { return false; }
       if (el.matches(ARCHIVOS)) { return !archivos[direccion(el, base)]; }
       if (contenido && contenido.contains(el)) { return false; } // llega con el contenido
       if (el.matches('style')) { var texto = el.textContent.trim(); return texto !== '' && !estilos[texto]; }

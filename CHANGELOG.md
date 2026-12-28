@@ -16,7 +16,7 @@ Aspecto nuevo de la cuenta del cliente, hecho con el 22MW Design Kit 2.6.0-rc.3.
 
 **Cambia**
 - El aspecto de la 1.2.5 no se conserva: todas las webs pasan al nuevo. Los ajustes sí: grupos, nombres, orden y pestañas ocultas siguen igual.
-- El cambio de pestaña sin recargar ya no deja ninguna pestaña mal pintada. Sin recargar se cambian solo el escritorio y las pestañas de WooCommerce; la pestaña de otro plugin se abre con la página entera, con sus hojas, sus scripts y sus clases. Ante cualquier diferencia entre la página abierta y la nueva, recarga. Un plugin puede pedir que su pestaña se cambie sin recargar con el filtro `mi_portal_endpoints_con_fetch`.
+- El cambio de pestaña sin recargar ya no deja ninguna pestaña mal pintada. Sin recargar se cambian solo el escritorio, los pedidos y las descargas; las demás pestañas de WooCommerce y las de otros plugins se abren con la página entera, con sus hojas, sus scripts y sus clases. Ante cualquier diferencia entre la página abierta y la nueva, recarga. Un plugin puede pedir que su pestaña se cambie sin recargar con el filtro `mi_portal_endpoints_con_fetch`.
 - La versión de un archivo no cuenta como archivo nuevo: un plugin que pone la hora en la versión ya no obliga a recargar ni a pedir cada página dos veces.
 - Las tablas pasan a fichas cuando su caja mide menos de 640 px (antes 900: el menú ahora va al lado) o cuando no caben.
 - Mi portal ya no pinta el fondo de la página: de noche solo se oscurece la caja de la cuenta.

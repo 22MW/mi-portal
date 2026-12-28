@@ -20,7 +20,8 @@
  * La sesión, sin escribir claves en ningún archivo (variables de entorno):
  *   MP_USUARIO y MP_CLAVE   entra con el formulario de Mi cuenta
  *   MP_COOKIE               «nombre=valor; otra=valor» de una sesión ya abierta
- *   MP_AUTH                 «usuario:clave» si la web pide contraseña antes de enseñarse (staging)
+ *   MP_AUTH                 «usuario:clave» si la web pide contraseña antes de enseñarse (staging). Solo se da
+ *                           a la web probada y cuando la pide: nunca a otro dominio de los que carga la página
  *   CHROME                  ruta de Chrome, si no está en su sitio habitual
  *
  * Sale con 0 si todo es igual y con 1 si alguna pestaña se ve distinta.
@@ -42,10 +43,20 @@ const VENTANA = args.includes('--ventana');
 const SALIDA = opcion('salida', mkdtempSync(join(tmpdir(), 'mi-portal-pestanas-')));
 mkdirSync(SALIDA, { recursive: true });
 
+// Ninguna clave sale en un mensaje ni en el resumen: si aparece en un texto, se tacha.
+const SECRETOS = [process.env.MP_AUTH, (process.env.MP_AUTH || '').split(':').slice(1).join(':'), process.env.MP_AUTH && Buffer.from(process.env.MP_AUTH).toString('base64'), process.env.MP_CLAVE, process.env.MP_COOKIE, ...(process.env.MP_COOKIE || '').split(';').map((c) => c.slice(c.indexOf('=') + 1).trim())]
+  .filter((x) => x && x.length > 2).sort((a, b) => b.length - a.length);
+const tachar = (texto) => SECRETOS.reduce((t, x) => t.split(x).join('•••'), String(texto));
+for (const salida of ['log', 'error']) { const escribir = console[salida].bind(console); console[salida] = (...a) => escribir(...a.map(tachar)); }
+const ORIGEN = new URL(BASE).origin;
+const [AUTH_USUARIO, AUTH_CLAVE] = process.env.MP_AUTH ? [process.env.MP_AUTH.split(':')[0], process.env.MP_AUTH.split(':').slice(1).join(':')] : [null, null];
+
 const CHROME = process.env.CHROME || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(existsSync);
 if (!CHROME) { console.error('No encuentro Chrome: pon su ruta en la variable CHROME.'); process.exit(2); }
 const perfilFijo = opcion('perfil', '');
 const perfil = perfilFijo || mkdtempSync(join(tmpdir(), 'mi-portal-chrome-'));
+// En un perfil que se conserva queda el archivo del puerto de la vez anterior: se quita, o se leería un puerto muerto.
+rmSync(join(perfil, 'DevToolsActivePort'), { force: true });
 const chrome = spawn(CHROME, [...(VENTANA ? [] : ['--headless=new']), '--remote-debugging-port=0', '--user-data-dir=' + perfil, '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--hide-scrollbars', '--window-size=' + ANCHO + ',' + ALTO, 'about:blank'], { stdio: 'ignore' });
 const fin = (codigo) => { try { chrome.kill('SIGTERM'); } catch (e) { /* ya cerrado */ } setTimeout(() => { if (!perfilFijo) { try { rmSync(perfil, { recursive: true, force: true }); } catch (e) { /* nada */ } } process.exit(codigo); }, 300); };
 setTimeout(() => { console.error('Más de 9 minutos: se para.'); fin(3); }, 540000).unref();
@@ -61,7 +72,7 @@ async function abrir() {
   const p = await (await fetch('http://127.0.0.1:' + puerto + '/json/new?about:blank', { method: 'PUT' })).json();
   const ws = new WebSocket(p.webSocketDebuggerUrl);
   await new Promise((ok, ko) => { ws.onopen = ok; ws.onerror = ko; });
-  const t = { n: 0, esp: new Map(), errores: [], cargas: 0, pedidas: [] };
+  const t = { n: 0, esp: new Map(), errores: [], cargas: 0, pedidas: [], claveDada: new Set() };
   ws.onmessage = (m) => {
     const d = JSON.parse(m.data);
     if (d.id && t.esp.has(d.id)) { const { ok, ko } = t.esp.get(d.id); t.esp.delete(d.id); if (d.error) { ko(new Error(d.error.message)); } else { ok(d.result); } return; }
@@ -70,13 +81,23 @@ async function abrir() {
     if (d.method === 'Network.requestWillBeSent' && ['Document', 'Fetch', 'XHR'].includes(d.params.type)) { t.pedidas.push(sinCola(d.params.request.url)); }
     if (d.method === 'Network.responseReceived' && d.params.response.status >= 400 && ['Document', 'Stylesheet', 'Script', 'Fetch', 'XHR'].includes(d.params.type)) { t.errores.push('red ' + d.params.response.status + ': ' + d.params.response.url); }
     if (d.method === 'Page.frameNavigated' && !d.params.frame.parentId) { t.cargas++; }
+    // Con MP_AUTH solo se miran las peticiones a la web probada. La contraseña se da cuando esa web la pide (no un
+    // proxy ni otro dominio) y una vez por petición: si no vale, no se insiste.
+    if (d.method === 'Fetch.requestPaused') { t.cdp('Fetch.continueRequest', { requestId: d.params.requestId }).catch(() => {}); }
+    if (d.method === 'Fetch.authRequired') {
+      const reto = d.params.authChallenge, id = d.params.requestId;
+      let suya = false;
+      try { suya = 'Server' === reto.source && reto.origin === ORIGEN && new URL(d.params.request.url).origin === ORIGEN && !t.claveDada.has(id); } catch (e) { suya = false; }
+      t.claveDada.add(id);
+      t.cdp('Fetch.continueWithAuth', { requestId: id, authChallengeResponse: suya ? { response: 'ProvideCredentials', username: AUTH_USUARIO, password: AUTH_CLAVE } : { response: 'CancelAuth' } }).catch(() => {});
+    }
   };
   t.cdp = (method, params = {}) => new Promise((ok, ko) => { const id = ++t.n; t.esp.set(id, { ok, ko }); ws.send(JSON.stringify({ id, method, params })); });
   t.ev = async (expr) => { const r = await t.cdp('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true, userGesture: true }); if (r.exceptionDetails) { throw new Error(JSON.stringify(r.exceptionDetails).slice(0, 400)); } return r.result.value; };
   t.cerrar = async () => { ws.close(); await fetch('http://127.0.0.1:' + puerto + '/json/close/' + p.id); };
   await t.cdp('Page.enable'); await t.cdp('Runtime.enable'); await t.cdp('Network.enable');
   await t.cdp('Emulation.setDeviceMetricsOverride', { width: ANCHO, height: ALTO, deviceScaleFactor: 1, mobile: ANCHO < 600 });
-  if (process.env.MP_AUTH) { await t.cdp('Network.setExtraHTTPHeaders', { headers: { Authorization: 'Basic ' + Buffer.from(process.env.MP_AUTH).toString('base64') } }); }
+  if (AUTH_USUARIO !== null) { await t.cdp('Fetch.enable', { patterns: [{ urlPattern: ORIGEN + '/*' }], handleAuthRequests: true }); }
   // Quieta: en la dirección esperada, cargada, con las letras puestas y sin un cambio de pestaña a medias.
   t.quieta = async (destino) => {
     let seguidas = 0;
@@ -256,7 +277,7 @@ try {
     }
     if (v.errores.length) { fallos++; console.log('    errores: ' + v.errores.join(' | ')); }
   }
-  writeFileSync(join(SALIDA, 'resumen.json'), JSON.stringify({ base: BASE, ancho: ANCHO, resumen }, null, 1));
+  writeFileSync(join(SALIDA, 'resumen.json'), tachar(JSON.stringify({ base: BASE, ancho: ANCHO, resumen }, null, 1)));
   console.log('\n' + (fallos ? fallos + ' con diferencias o errores. Capturas y resumen: ' + SALIDA : 'Todo igual. Resumen: ' + join(SALIDA, 'resumen.json')));
   fin(fallos ? 1 : 0);
 } catch (e) { console.error('Error: ' + (e && e.stack || e)); fin(1); }
