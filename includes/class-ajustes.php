@@ -326,7 +326,7 @@ class Mi_Portal_Ajustes
         $zona = 'body.woocommerce-account .vf-kit,body.woocommerce-account .vf-vars';
         $zona_noche = 'html[data-vf-theme="dark"] body.woocommerce-account .vf-kit,html[data-vf-theme="dark"] body.woocommerce-account .vf-vars';
 
-        return $zona . '{--vf-accent:' . $d['acento'] . ';--vf-day-accent:' . $d['acento'] . ';--vf-accent-soft:' . $d['suave'] . ';--vf-day-accent-soft:' . $d['suave'] . ';--vf-on-accent:' . $d['texto'] . ';}'
+        return $zona . '{--vf-accent:' . $d['acento'] . ';--vf-day-accent:' . $d['acento'] . ';--vf-accent-soft:' . $d['suave'] . ';--vf-day-accent-soft:' . $d['suave'] . ';--vf-on-accent:' . $d['texto'] . ';--vf-day-on-accent:' . $d['texto'] . ';}'
             . $zona_noche . '{--vf-accent:' . $n['acento'] . ';--vf-accent-soft:' . $n['suave'] . ';--vf-on-accent:' . $n['texto'] . ';}';
     }
 
